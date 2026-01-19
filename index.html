@@ -1,0 +1,1465 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Deadline Buddy — Homework & Deadlines</title>
+  <meta name="description" content="A homework deadline manager designed only for middle & high school students." />
+  <style>
+    :root{
+      --bg:#0b1020;
+      --panel:#101a33;
+      --panel2:#0f1730;
+      --card:#0f1a38;
+      --stroke:rgba(255,255,255,.10);
+      --stroke2:rgba(255,255,255,.14);
+      --text:#eaf0ff;
+      --muted:rgba(234,240,255,.70);
+      --muted2:rgba(234,240,255,.55);
+      --good:#39d98a;
+      --warn:#ffcc66;
+      --bad:#ff5c7a;
+      --accent:#7aa7ff;
+      --accent2:#9b7aff;
+      --chip:rgba(122,167,255,.12);
+      --shadow: 0 18px 48px rgba(0,0,0,.45);
+      --radius:18px;
+      --radius2:14px;
+      --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+      --sans: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, "Apple Color Emoji","Segoe UI Emoji";
+    }
+    *{box-sizing:border-box}
+    body{
+      margin:0;
+      font-family:var(--sans);
+      color:var(--text);
+      background:
+        radial-gradient(1100px 600px at 15% -10%, rgba(122,167,255,.35), transparent 60%),
+        radial-gradient(900px 500px at 95% 5%, rgba(155,122,255,.25), transparent 60%),
+        radial-gradient(900px 700px at 50% 120%, rgba(57,217,138,.12), transparent 60%),
+        var(--bg);
+      min-height:100vh;
+    }
+    a{color:inherit}
+    .wrap{
+      max-width:1200px;
+      margin:0 auto;
+      padding:22px 18px 32px;
+    }
+    header{
+      display:flex;
+      gap:16px;
+      align-items:flex-start;
+      justify-content:space-between;
+      padding:16px 16px 10px;
+      border:1px solid var(--stroke);
+      background:linear-gradient(180deg, rgba(16,26,51,.78), rgba(16,26,51,.55));
+      border-radius:var(--radius);
+      box-shadow: var(--shadow);
+      backdrop-filter: blur(10px);
+    }
+    .brand{
+      display:flex; gap:12px; align-items:center;
+    }
+    .logo{
+      width:42px; height:42px;
+      border-radius:14px;
+      background:linear-gradient(135deg, rgba(122,167,255,.95), rgba(155,122,255,.85));
+      box-shadow: 0 10px 24px rgba(122,167,255,.25);
+      display:grid; place-items:center;
+      border:1px solid rgba(255,255,255,.18);
+      flex:0 0 auto;
+    }
+    .logo svg{opacity:.95}
+    h1{
+      margin:0;
+      font-size:18px;
+      letter-spacing:.2px;
+      line-height:1.2;
+    }
+    .tagline{
+      margin-top:4px;
+      color:var(--muted);
+      font-size:13px;
+      line-height:1.35;
+    }
+    .top-right{
+      display:flex;
+      align-items:flex-start;
+      gap:10px;
+      flex-wrap:wrap;
+      justify-content:flex-end;
+      max-width:560px;
+    }
+    .pill{
+      padding:8px 10px;
+      border-radius:999px;
+      background:rgba(255,255,255,.06);
+      border:1px solid var(--stroke);
+      color:var(--muted);
+      font-size:12px;
+      display:flex;
+      gap:8px;
+      align-items:center;
+      white-space:nowrap;
+    }
+    .pill strong{color:var(--text); font-weight:650}
+    .btn{
+      appearance:none;
+      border:1px solid var(--stroke2);
+      background:rgba(255,255,255,.07);
+      color:var(--text);
+      padding:10px 12px;
+      border-radius:14px;
+      font-weight:650;
+      font-size:13px;
+      cursor:pointer;
+      transition: transform .08s ease, background .2s ease, border-color .2s ease;
+      display:inline-flex;
+      gap:8px;
+      align-items:center;
+    }
+    .btn:hover{background:rgba(255,255,255,.10); border-color:rgba(255,255,255,.22)}
+    .btn:active{transform: translateY(1px)}
+    .btn.primary{
+      background:linear-gradient(135deg, rgba(122,167,255,.95), rgba(155,122,255,.85));
+      border-color:rgba(255,255,255,.22);
+      color:#071027;
+    }
+    .btn.primary:hover{filter:saturate(1.05) brightness(1.03)}
+    .btn.danger{border-color:rgba(255,92,122,.35); background:rgba(255,92,122,.10)}
+    .btn.danger:hover{background:rgba(255,92,122,.14); border-color:rgba(255,92,122,.45)}
+    .grid{
+      display:grid;
+      grid-template-columns: 410px 1fr;
+      gap:16px;
+      margin-top:16px;
+    }
+    @media (max-width: 980px){
+      .grid{grid-template-columns:1fr}
+      .top-right{justify-content:flex-start}
+    }
+
+    .panel{
+      border:1px solid var(--stroke);
+      background:linear-gradient(180deg, rgba(16,26,51,.62), rgba(15,23,48,.62));
+      border-radius:var(--radius);
+      box-shadow: var(--shadow);
+      overflow:hidden;
+    }
+    .panel .hd{
+      padding:14px 14px 10px;
+      border-bottom:1px solid rgba(255,255,255,.08);
+      display:flex;
+      align-items:flex-end;
+      justify-content:space-between;
+      gap:10px;
+    }
+    .panel .hd h2{
+      margin:0;
+      font-size:14px;
+      letter-spacing:.25px;
+    }
+    .panel .hd p{
+      margin:6px 0 0;
+      color:var(--muted);
+      font-size:12px;
+    }
+    .panel .bd{padding:14px}
+    .hint{
+      color:var(--muted2);
+      font-size:12px;
+      line-height:1.35;
+    }
+    .form{
+      display:grid;
+      gap:10px;
+    }
+    .row2{display:grid; gap:10px; grid-template-columns:1fr 1fr}
+    @media (max-width: 520px){ .row2{grid-template-columns:1fr} }
+    label{
+      display:block;
+      font-size:12px;
+      color:var(--muted);
+      margin:0 0 6px;
+    }
+    input, select, textarea{
+      width:100%;
+      padding:11px 12px;
+      border-radius:14px;
+      border:1px solid rgba(255,255,255,.12);
+      background:rgba(0,0,0,.22);
+      color:var(--text);
+      outline:none;
+    }
+    textarea{min-height:84px; resize:vertical}
+    input::placeholder, textarea::placeholder{color:rgba(234,240,255,.42)}
+    input:focus, select:focus, textarea:focus{
+      border-color: rgba(122,167,255,.55);
+      box-shadow: 0 0 0 4px rgba(122,167,255,.12);
+    }
+    .form-actions{
+      display:flex; gap:10px; flex-wrap:wrap; align-items:center; justify-content:space-between;
+      padding-top:6px;
+    }
+    .tiny{
+      font-family:var(--mono);
+      font-size:11px;
+      color:var(--muted2);
+      opacity:.9;
+    }
+
+    .toolbar{
+      display:flex; gap:10px; flex-wrap:wrap;
+      align-items:center; justify-content:space-between;
+      padding:12px 14px;
+      border-bottom:1px solid rgba(255,255,255,.08);
+      background:rgba(0,0,0,.10);
+    }
+    .tool-left, .tool-right{display:flex; gap:10px; align-items:center; flex-wrap:wrap}
+    .search{
+      min-width:240px;
+      display:flex;
+      align-items:center;
+      gap:8px;
+      padding:10px 12px;
+      border-radius:14px;
+      border:1px solid rgba(255,255,255,.12);
+      background:rgba(0,0,0,.18);
+    }
+    .search input{
+      border:none; padding:0; border-radius:0; background:transparent;
+      box-shadow:none; outline:none;
+    }
+    .seg{
+      display:flex;
+      border:1px solid rgba(255,255,255,.12);
+      border-radius:14px;
+      overflow:hidden;
+      background:rgba(0,0,0,.16);
+    }
+    .seg button{
+      border:none;
+      background:transparent;
+      color:var(--muted);
+      padding:10px 12px;
+      font-size:12px;
+      cursor:pointer;
+      font-weight:700;
+    }
+    .seg button.active{
+      background:rgba(122,167,255,.18);
+      color:var(--text);
+    }
+    .metrics{
+      display:flex; gap:10px; flex-wrap:wrap;
+      padding:12px 14px 0;
+    }
+    .metric{
+      flex:1 1 150px;
+      border:1px solid rgba(255,255,255,.10);
+      background:rgba(0,0,0,.16);
+      border-radius:16px;
+      padding:10px 12px;
+      display:flex; gap:10px; align-items:center; justify-content:space-between;
+    }
+    .metric .k{color:var(--muted); font-size:12px}
+    .metric .v{font-weight:850; font-size:16px}
+    .metric.good .v{color:var(--good)}
+    .metric.warn .v{color:var(--warn)}
+    .metric.bad .v{color:var(--bad)}
+
+    .list{
+      padding:12px 14px 14px;
+      display:grid;
+      gap:10px;
+    }
+    .card{
+      border:1px solid rgba(255,255,255,.10);
+      background:linear-gradient(180deg, rgba(0,0,0,.16), rgba(0,0,0,.12));
+      border-radius:18px;
+      padding:12px;
+      display:grid;
+      gap:10px;
+    }
+    .card-top{
+      display:flex; justify-content:space-between; align-items:flex-start; gap:10px;
+    }
+    .title{
+      font-size:14px;
+      font-weight:850;
+      letter-spacing:.2px;
+      line-height:1.25;
+    }
+    .subline{
+      margin-top:4px;
+      color:var(--muted);
+      font-size:12px;
+      line-height:1.3;
+      display:flex;
+      gap:8px;
+      flex-wrap:wrap;
+      align-items:center;
+    }
+    .chip{
+      display:inline-flex;
+      align-items:center;
+      gap:6px;
+      padding:4px 8px;
+      border-radius:999px;
+      background:var(--chip);
+      border:1px solid rgba(122,167,255,.22);
+      color:rgba(234,240,255,.88);
+      font-size:11px;
+      font-weight:750;
+      white-space:nowrap;
+    }
+    .chip.gray{
+      background:rgba(255,255,255,.06);
+      border-color:rgba(255,255,255,.12);
+      color:var(--muted);
+    }
+    .chip.bad{
+      background:rgba(255,92,122,.12);
+      border-color:rgba(255,92,122,.25);
+    }
+    .chip.warn{
+      background:rgba(255,204,102,.12);
+      border-color:rgba(255,204,102,.22);
+    }
+    .chip.good{
+      background:rgba(57,217,138,.12);
+      border-color:rgba(57,217,138,.22);
+    }
+    .desc{
+      color:rgba(234,240,255,.82);
+      font-size:12px;
+      line-height:1.45;
+      margin-top:-2px;
+    }
+    .card-actions{
+      display:flex; gap:8px; flex-wrap:wrap; align-items:center; justify-content:space-between;
+    }
+    .smallbtn{
+      border:1px solid rgba(255,255,255,.12);
+      background:rgba(255,255,255,.06);
+      color:var(--text);
+      padding:8px 10px;
+      border-radius:12px;
+      font-size:12px;
+      font-weight:750;
+      cursor:pointer;
+    }
+    .smallbtn:hover{background:rgba(255,255,255,.09)}
+    .smallbtn.done{
+      border-color:rgba(57,217,138,.28);
+      background:rgba(57,217,138,.10);
+    }
+    .smallbtn.del{
+      border-color:rgba(255,92,122,.30);
+      background:rgba(255,92,122,.10);
+    }
+    .smallbtn.edit{
+      border-color:rgba(122,167,255,.28);
+      background:rgba(122,167,255,.10);
+    }
+
+    .empty{
+      padding:18px 14px 20px;
+      text-align:center;
+      color:var(--muted);
+      border:1px dashed rgba(255,255,255,.16);
+      border-radius:18px;
+      background:rgba(0,0,0,.14);
+    }
+
+    .modal-backdrop{
+      position:fixed; inset:0;
+      display:none;
+      place-items:center;
+      background: rgba(0,0,0,.55);
+      backdrop-filter: blur(6px);
+      padding:18px;
+      z-index:50;
+    }
+    .modal{
+      width:min(720px, 100%);
+      border-radius:22px;
+      border:1px solid rgba(255,255,255,.14);
+      background:linear-gradient(180deg, rgba(16,26,51,.95), rgba(15,23,48,.92));
+      box-shadow: 0 30px 90px rgba(0,0,0,.60);
+      overflow:hidden;
+    }
+    .modal .mh{
+      display:flex; align-items:flex-start; justify-content:space-between; gap:12px;
+      padding:14px 14px 10px;
+      border-bottom:1px solid rgba(255,255,255,.10);
+    }
+    .modal .mh h3{margin:0; font-size:14px}
+    .modal .mh p{margin:6px 0 0; color:var(--muted); font-size:12px; line-height:1.35}
+    .modal .mb{padding:14px}
+    .kbd{
+      font-family:var(--mono);
+      font-size:11px;
+      padding:2px 6px;
+      border-radius:8px;
+      border:1px solid rgba(255,255,255,.14);
+      background:rgba(0,0,0,.22);
+      color:rgba(234,240,255,.82);
+    }
+
+    footer{
+      margin-top:14px;
+      color:var(--muted2);
+      font-size:12px;
+      text-align:center;
+      opacity:.95;
+    }
+    .toast{
+      position:fixed;
+      bottom:16px; left:50%;
+      transform:translateX(-50%);
+      z-index:60;
+      display:none;
+      padding:10px 12px;
+      border-radius:14px;
+      border:1px solid rgba(255,255,255,.14);
+      background:rgba(16,26,51,.92);
+      box-shadow: 0 16px 40px rgba(0,0,0,.55);
+      color:rgba(234,240,255,.92);
+      font-size:12px;
+      gap:10px;
+      align-items:center;
+      max-width:min(900px, calc(100% - 24px));
+    }
+    .toast strong{color:var(--text)}
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <div class="brand">
+        <div class="logo" aria-hidden="true" title="Deadline Buddy">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none">
+            <path d="M7 3v3M17 3v3" stroke="rgba(7,16,39,.95)" stroke-width="2" stroke-linecap="round"/>
+            <path d="M4.5 7.5h15" stroke="rgba(7,16,39,.95)" stroke-width="2" stroke-linecap="round"/>
+            <path d="M7.5 11.5h4.2" stroke="rgba(7,16,39,.95)" stroke-width="2" stroke-linecap="round"/>
+            <path d="M7.5 15.5h8.8" stroke="rgba(7,16,39,.95)" stroke-width="2" stroke-linecap="round"/>
+            <path d="M6.2 21h11.6c1.2 0 2.2-1 2.2-2.2V7.2C20 6 19 5 17.8 5H6.2C5 5 4 6 4 7.2v11.6C4 20 5 21 6.2 21Z" stroke="rgba(7,16,39,.95)" stroke-width="2" />
+          </svg>
+        </div>
+        <div>
+          <h1>Deadline Buddy</h1>
+          <div class="tagline">Homework & deadline manager built <strong>only</strong> for middle and high school students. No clutter. No “life OS.” Just: don’t miss homework.</div>
+        </div>
+      </div>
+
+      <div class="top-right">
+        <div class="pill" title="Local-only storage">
+          <span>🔒</span>
+          <span><strong>Local-only</strong> · saves in your browser</span>
+        </div>
+        <button class="btn" id="btnHelp" type="button">
+          <span>🧠</span> How to use
+        </button>
+        <button class="btn primary" id="btnDemo" type="button">
+          <span>✨</span> Load demo
+        </button>
+      </div>
+    </header>
+
+    <div class="grid">
+      <!-- LEFT: ADD ASSIGNMENT -->
+      <section class="panel" aria-label="Add assignment">
+        <div class="hd">
+          <div>
+            <h2>Add an assignment</h2>
+            <p class="hint">Write it once. Then stop worrying about it.</p>
+          </div>
+          <div class="tiny" id="clock">—</div>
+        </div>
+        <div class="bd">
+          <form class="form" id="taskForm">
+            <div>
+              <label for="title">Assignment title</label>
+              <input id="title" name="title" placeholder="e.g., AP World DBQ outline" required maxlength="80" />
+            </div>
+
+            <div class="row2">
+              <div>
+                <label for="subject">Subject</label>
+                <select id="subject" name="subject" required>
+                  <option value="">Pick a subject…</option>
+                  <option>English</option>
+                  <option>Math</option>
+                  <option>Science</option>
+                  <option>History</option>
+                  <option>Computer Science</option>
+                  <option>World Language</option>
+                  <option>Art / Music</option>
+                  <option>PE / Health</option>
+                  <option>Other</option>
+                </select>
+              </div>
+              <div>
+                <label for="platform">Where did you get it?</label>
+                <select id="platform" name="platform" required>
+                  <option value="">Pick a source…</option>
+                  <option>Teacher said it (in class)</option>
+                  <option>Google Classroom</option>
+                  <option>Canvas</option>
+                  <option>Schoology</option>
+                  <option>Email / Message</option>
+                  <option>Handout</option>
+                  <option>Other</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="row2">
+              <div>
+                <label for="dueDate">Due date</label>
+                <input id="dueDate" name="dueDate" type="date" required />
+              </div>
+              <div>
+                <label for="dueTime">Due time (optional)</label>
+                <input id="dueTime" name="dueTime" type="time" />
+              </div>
+            </div>
+
+            <div class="row2">
+              <div>
+                <label for="priority">Priority</label>
+                <select id="priority" name="priority" required>
+                  <option value="Normal">Normal</option>
+                  <option value="High">High (I will forget)</option>
+                  <option value="Low">Low (quick task)</option>
+                </select>
+              </div>
+              <div>
+                <label for="remind">Reminder</label>
+                <select id="remind" name="remind" required>
+                  <option value="None">None</option>
+                  <option value="Same day 6pm">Same day · 6:00 PM</option>
+                  <option value="1 day before 6pm">1 day before · 6:00 PM</option>
+                  <option value="2 days before 6pm">2 days before · 6:00 PM</option>
+                </select>
+              </div>
+            </div>
+
+            <div>
+              <label for="notes">Notes (optional)</label>
+              <textarea id="notes" name="notes" placeholder="Link, page number, rubric, what teacher emphasized… (optional)" maxlength="240"></textarea>
+            </div>
+
+            <div class="form-actions">
+              <div style="display:flex; gap:10px; flex-wrap:wrap; align-items:center;">
+                <button class="btn primary" type="submit">
+                  <span>➕</span> Add
+                </button>
+                <button class="btn" type="button" id="btnClearForm">
+                  <span>🧽</span> Clear
+                </button>
+              </div>
+              <div class="hint">
+                Tip: press <span class="kbd">/</span> to focus search · <span class="kbd">N</span> to add.
+              </div>
+            </div>
+          </form>
+        </div>
+      </section>
+
+      <!-- RIGHT: LIST + FILTERS -->
+      <section class="panel" aria-label="Assignments list">
+        <div class="toolbar">
+          <div class="tool-left">
+            <div class="search" title="Search (press /)">
+              <span aria-hidden="true">🔎</span>
+              <input id="search" placeholder="Search title, subject, notes…" />
+            </div>
+
+            <div class="seg" role="tablist" aria-label="View filters">
+              <button type="button" class="active" data-view="upcoming" aria-selected="true">Upcoming</button>
+              <button type="button" data-view="overdue" aria-selected="false">Overdue</button>
+              <button type="button" data-view="done" aria-selected="false">Done</button>
+              <button type="button" data-view="all" aria-selected="false">All</button>
+            </div>
+          </div>
+
+          <div class="tool-right">
+            <select id="sort">
+              <option value="dueSoon">Sort: due soon</option>
+              <option value="subject">Sort: subject</option>
+              <option value="priority">Sort: priority</option>
+              <option value="createdNew">Sort: newest</option>
+            </select>
+
+            <button class="btn" id="btnExport" type="button">⬇️ Export</button>
+            <button class="btn" id="btnImport" type="button">⬆️ Import</button>
+            <button class="btn danger" id="btnWipe" type="button">🗑️ Wipe</button>
+          </div>
+        </div>
+
+        <div class="metrics" aria-label="Stats">
+          <div class="metric good">
+            <div>
+              <div class="k">Done</div>
+              <div class="v" id="mDone">0</div>
+            </div>
+            <div aria-hidden="true">✅</div>
+          </div>
+          <div class="metric warn">
+            <div>
+              <div class="k">Due in 48h</div>
+              <div class="v" id="mSoon">0</div>
+            </div>
+            <div aria-hidden="true">⏳</div>
+          </div>
+          <div class="metric bad">
+            <div>
+              <div class="k">Overdue</div>
+              <div class="v" id="mOverdue">0</div>
+            </div>
+            <div aria-hidden="true">🚨</div>
+          </div>
+        </div>
+
+        <div class="bd">
+          <div id="list" class="list"></div>
+          <div id="empty" class="empty" style="display:none;">
+            <div style="font-size:14px; font-weight:850; margin-bottom:6px;">No assignments here.</div>
+            <div class="hint">Add one on the left. Your future self will be very grateful.</div>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <footer>
+      Built for students who are lazy <em>and</em> anxious. (Same.) 😭
+    </footer>
+  </div>
+
+  <!-- HELP MODAL -->
+  <div class="modal-backdrop" id="helpBackdrop" role="dialog" aria-modal="true" aria-label="How to use Deadline Buddy">
+    <div class="modal">
+      <div class="mh">
+        <div>
+          <h3>How to use</h3>
+          <p>
+            Deadline Buddy is intentionally simple: add assignments → see what's due → finish → stop panicking.
+          </p>
+        </div>
+        <button class="btn" id="btnCloseHelp" type="button">✖️ Close</button>
+      </div>
+      <div class="mb">
+        <div class="hint" style="margin-bottom:10px;">
+          <strong>What makes this “student-only”:</strong>
+          It asks the things students actually remember (subject, where it came from, due date),
+          and skips the “project management” stuff that just creates guilt.
+        </div>
+        <ul class="hint" style="margin:0; padding-left:18px; line-height:1.6;">
+          <li><strong>Upcoming</strong>: not done and due in the future.</li>
+          <li><strong>Overdue</strong>: not done and the due time has passed.</li>
+          <li><strong>Done</strong>: finished tasks (kept for proof / peace of mind).</li>
+          <li><strong>Search</strong>: press <span class="kbd">/</span> to focus.</li>
+          <li><strong>Quick add</strong>: press <span class="kbd">N</span> to jump to the add form.</li>
+          <li><strong>Export</strong>: downloads your tasks as a JSON file (backup or move devices).</li>
+          <li><strong>Import</strong>: load a previously exported JSON file (merges safely).</li>
+        </ul>
+        <div class="hint" style="margin-top:10px;">
+          Reminder options are stored, and you’ll see a “Reminder due” chip when the time hits.
+          (Browser-only app can’t push real phone notifications unless we add a PWA later.)
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- EDIT MODAL -->
+  <div class="modal-backdrop" id="editBackdrop" role="dialog" aria-modal="true" aria-label="Edit assignment">
+    <div class="modal">
+      <div class="mh">
+        <div>
+          <h3>Edit assignment</h3>
+          <p>Fix the title, subject, due time, notes… no judgment.</p>
+        </div>
+        <button class="btn" id="btnCloseEdit" type="button">✖️ Close</button>
+      </div>
+      <div class="mb">
+        <form class="form" id="editForm">
+          <input type="hidden" id="editId" />
+          <div>
+            <label for="editTitle">Assignment title</label>
+            <input id="editTitle" required maxlength="80" />
+          </div>
+          <div class="row2">
+            <div>
+              <label for="editSubject">Subject</label>
+              <select id="editSubject" required>
+                <option>English</option>
+                <option>Math</option>
+                <option>Science</option>
+                <option>History</option>
+                <option>Computer Science</option>
+                <option>World Language</option>
+                <option>Art / Music</option>
+                <option>PE / Health</option>
+                <option>Other</option>
+              </select>
+            </div>
+            <div>
+              <label for="editPlatform">Where did you get it?</label>
+              <select id="editPlatform" required>
+                <option>Teacher said it (in class)</option>
+                <option>Google Classroom</option>
+                <option>Canvas</option>
+                <option>Schoology</option>
+                <option>Email / Message</option>
+                <option>Handout</option>
+                <option>Other</option>
+              </select>
+            </div>
+          </div>
+          <div class="row2">
+            <div>
+              <label for="editDueDate">Due date</label>
+              <input id="editDueDate" type="date" required />
+            </div>
+            <div>
+              <label for="editDueTime">Due time (optional)</label>
+              <input id="editDueTime" type="time" />
+            </div>
+          </div>
+          <div class="row2">
+            <div>
+              <label for="editPriority">Priority</label>
+              <select id="editPriority" required>
+                <option value="Normal">Normal</option>
+                <option value="High">High (I will forget)</option>
+                <option value="Low">Low (quick task)</option>
+              </select>
+            </div>
+            <div>
+              <label for="editRemind">Reminder</label>
+              <select id="editRemind" required>
+                <option value="None">None</option>
+                <option value="Same day 6pm">Same day · 6:00 PM</option>
+                <option value="1 day before 6pm">1 day before · 6:00 PM</option>
+                <option value="2 days before 6pm">2 days before · 6:00 PM</option>
+              </select>
+            </div>
+          </div>
+          <div>
+            <label for="editNotes">Notes (optional)</label>
+            <textarea id="editNotes" maxlength="240"></textarea>
+          </div>
+          <div class="form-actions">
+            <button class="btn primary" type="submit">💾 Save</button>
+            <button class="btn" type="button" id="btnCancelEdit">Cancel</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <input type="file" id="fileInput" accept="application/json" style="display:none" />
+
+  <script>
+    // Deadline Buddy (single-file app)
+    // Data model:
+    // { id, title, subject, platform, dueISO, dueDate, dueTime, priority, remind, notes, done, createdAt, updatedAt }
+
+    const STORAGE_KEY = "deadline_buddy_tasks_v1";
+
+    const $ = (id) => document.getElementById(id);
+    const listEl = $("list");
+    const emptyEl = $("empty");
+    const toastEl = $("toast");
+
+    const state = {
+      tasks: [],
+      view: "upcoming",
+      search: "",
+      sort: "dueSoon"
+    };
+
+    const PRIORITY_SCORE = { "High": 3, "Normal": 2, "Low": 1 };
+
+    function nowLocalISO(){
+      const d = new Date();
+      // ISO string but keep local offset by building parts
+      const pad = (n) => String(n).padStart(2,"0");
+      return `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}:${pad(d.getSeconds())}`;
+    }
+
+    function parseDue(dueDate, dueTime){
+      // dueTime optional; if missing, default to 23:59 local.
+      const t = (dueTime && dueTime.trim()) ? dueTime : "23:59";
+      const iso = `${dueDate}T${t}:00`;
+      // Date will interpret as local time.
+      const dateObj = new Date(iso);
+      return { iso, dateObj };
+    }
+
+    function formatFriendly(dateObj){
+      const opts = { weekday:"short", month:"short", day:"numeric" };
+      const d = dateObj.toLocaleDateString(undefined, opts);
+      const time = dateObj.toLocaleTimeString(undefined, { hour:"2-digit", minute:"2-digit" });
+      return `${d} · ${time}`;
+    }
+
+    function msUntil(dateObj){
+      return dateObj.getTime() - Date.now();
+    }
+
+    function humanCountdown(dateObj){
+      let ms = msUntil(dateObj);
+      const overdue = ms < 0;
+      ms = Math.abs(ms);
+
+      const mins = Math.floor(ms / 60000);
+      const hrs = Math.floor(mins / 60);
+      const days = Math.floor(hrs / 24);
+
+      const rH = hrs % 24;
+      const rM = mins % 60;
+
+      if (days >= 1){
+        return overdue ? `${days}d overdue` : `in ${days}d`;
+      }
+      if (hrs >= 1){
+        return overdue ? `${hrs}h overdue` : `in ${hrs}h`;
+      }
+      return overdue ? `${mins}m overdue` : `in ${mins}m`;
+    }
+
+    function reminderDue(task){
+      if (task.remind === "None") return false;
+      const due = new Date(task.dueISO);
+      const base = new Date(due);
+      base.setSeconds(0,0);
+
+      // Default reminder time is 18:00 local
+      const r = new Date(due);
+      r.setSeconds(0,0);
+
+      if (task.remind === "Same day 6pm"){
+        r.setHours(18,0,0,0);
+        // if due date is today, reminder at 6pm; if due earlier than 6pm, still show at 6pm (student-style)
+      } else if (task.remind === "1 day before 6pm"){
+        r.setDate(r.getDate() - 1);
+        r.setHours(18,0,0,0);
+      } else if (task.remind === "2 days before 6pm"){
+        r.setDate(r.getDate() - 2);
+        r.setHours(18,0,0,0);
+      } else {
+        return false;
+      }
+
+      // "Reminder due" means reminder time has passed but task is not done and due is still ahead or near.
+      const now = new Date();
+      return !task.done && now >= r && now <= due;
+    }
+
+    function taskStatus(task){
+      const due = new Date(task.dueISO);
+      if (task.done) return "done";
+      if (Date.now() > due.getTime()) return "overdue";
+      return "upcoming";
+    }
+
+    function load(){
+      try{
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return;
+        const parsed = JSON.parse(raw);
+        if (!Array.isArray(parsed)) return;
+        state.tasks = parsed;
+      }catch(e){
+        console.warn("Failed to load tasks", e);
+      }
+    }
+
+    function save(){
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state.tasks));
+    }
+
+    function toast(msg){
+      toastEl.style.display = "inline-flex";
+      toastEl.innerHTML = `<strong>Deadline Buddy:</strong> <span>${escapeHtml(msg)}</span>`;
+      clearTimeout(toastEl._t);
+      toastEl._t = setTimeout(()=> toastEl.style.display="none", 2400);
+    }
+
+    function escapeHtml(s){
+      return String(s)
+        .replaceAll("&","&amp;")
+        .replaceAll("<","&lt;")
+        .replaceAll(">","&gt;")
+        .replaceAll('"',"&quot;")
+        .replaceAll("'","&#039;");
+    }
+
+    function uid(){
+      return Math.random().toString(16).slice(2) + "-" + Date.now().toString(16);
+    }
+
+    function addTask(payload){
+      const { iso } = parseDue(payload.dueDate, payload.dueTime);
+      const task = {
+        id: uid(),
+        title: payload.title.trim(),
+        subject: payload.subject,
+        platform: payload.platform,
+        dueISO: iso,
+        dueDate: payload.dueDate,
+        dueTime: payload.dueTime || "",
+        priority: payload.priority,
+        remind: payload.remind,
+        notes: (payload.notes || "").trim(),
+        done: false,
+        createdAt: nowLocalISO(),
+        updatedAt: nowLocalISO()
+      };
+      state.tasks.push(task);
+      save();
+      render();
+      toast("Added. You are now slightly safer 😭");
+    }
+
+    function updateTask(id, patch){
+      const i = state.tasks.findIndex(t => t.id === id);
+      if (i === -1) return;
+      state.tasks[i] = { ...state.tasks[i], ...patch, updatedAt: nowLocalISO() };
+      save();
+      render();
+    }
+
+    function deleteTask(id){
+      const before = state.tasks.length;
+      state.tasks = state.tasks.filter(t => t.id !== id);
+      if (state.tasks.length !== before){
+        save();
+        render();
+        toast("Deleted.");
+      }
+    }
+
+    function wipeAll(){
+      state.tasks = [];
+      save();
+      render();
+      toast("Everything wiped.");
+    }
+
+    function filtered(){
+      const q = state.search.trim().toLowerCase();
+      const view = state.view;
+
+      let arr = state.tasks.slice();
+
+      // view filter
+      if (view !== "all"){
+        arr = arr.filter(t => taskStatus(t) === view);
+      }
+
+      // search filter
+      if (q){
+        arr = arr.filter(t => {
+          const blob = `${t.title} ${t.subject} ${t.platform} ${t.notes}`.toLowerCase();
+          return blob.includes(q);
+        });
+      }
+
+      // sort
+      const byDue = (a,b) => new Date(a.dueISO) - new Date(b.dueISO);
+      const byCreatedNew = (a,b) => new Date(b.createdAt) - new Date(a.createdAt);
+      const bySubject = (a,b) => (a.subject || "").localeCompare(b.subject || "");
+      const byPriority = (a,b) => (PRIORITY_SCORE[b.priority] - PRIORITY_SCORE[a.priority]) || byDue(a,b);
+
+      if (state.sort === "dueSoon") arr.sort(byDue);
+      if (state.sort === "createdNew") arr.sort(byCreatedNew);
+      if (state.sort === "subject") arr.sort(bySubject);
+      if (state.sort === "priority") arr.sort(byPriority);
+
+      return arr;
+    }
+
+    function computeMetrics(){
+      const done = state.tasks.filter(t => t.done).length;
+      const overdue = state.tasks.filter(t => taskStatus(t) === "overdue").length;
+      const soon = state.tasks.filter(t => {
+        if (t.done) return false;
+        const due = new Date(t.dueISO);
+        const ms = due.getTime() - Date.now();
+        return ms > 0 && ms <= 48*60*60*1000;
+      }).length;
+
+      $("mDone").textContent = done;
+      $("mSoon").textContent = soon;
+      $("mOverdue").textContent = overdue;
+    }
+
+    function chipFor(task){
+      const status = taskStatus(task);
+      const due = new Date(task.dueISO);
+      const cd = humanCountdown(due);
+      const reminder = reminderDue(task);
+
+      const chips = [];
+
+      // status chip
+      if (status === "overdue") chips.push(`<span class="chip bad">🚨 Overdue</span>`);
+      if (status === "upcoming") chips.push(`<span class="chip good">📅 Upcoming</span>`);
+      if (status === "done") chips.push(`<span class="chip gray">✅ Done</span>`);
+
+      // priority chip
+      if (task.priority === "High") chips.push(`<span class="chip warn">⚡ High</span>`);
+      if (task.priority === "Low") chips.push(`<span class="chip gray">🫧 Low</span>`);
+
+      // countdown chip
+      chips.push(`<span class="chip gray">⏱ ${escapeHtml(cd)}</span>`);
+
+      // reminder chip
+      if (reminder) chips.push(`<span class="chip warn">🔔 Reminder due</span>`);
+
+      return chips.join(" ");
+    }
+
+    function render(){
+      computeMetrics();
+      const arr = filtered();
+      listEl.innerHTML = "";
+
+      if (arr.length === 0){
+        emptyEl.style.display = "block";
+        return;
+      }
+      emptyEl.style.display = "none";
+
+      for (const t of arr){
+        const dueObj = new Date(t.dueISO);
+        const friendly = formatFriendly(dueObj);
+
+        const safeTitle = escapeHtml(t.title);
+        const safeNotes = escapeHtml(t.notes || "");
+        const safeSub = escapeHtml(t.subject || "—");
+        const safePlatform = escapeHtml(t.platform || "—");
+
+        const card = document.createElement("div");
+        card.className = "card";
+
+        card.innerHTML = `
+          <div class="card-top">
+            <div>
+              <div class="title">${safeTitle}</div>
+              <div class="subline">
+                <span class="chip">${safeSub}</span>
+                <span class="chip gray">📌 ${safePlatform}</span>
+                <span class="chip gray">🗓 ${escapeHtml(friendly)}</span>
+              </div>
+            </div>
+            <div style="text-align:right; min-width: 120px;">
+              <div style="display:flex; justify-content:flex-end; gap:6px; flex-wrap:wrap;">
+                ${chipFor(t)}
+              </div>
+            </div>
+          </div>
+          ${safeNotes ? `<div class="desc">${safeNotes}</div>` : ``}
+          <div class="card-actions">
+            <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
+              <button class="smallbtn done" data-act="toggle" data-id="${t.id}">${t.done ? "↩️ Undo" : "✅ Mark done"}</button>
+              <button class="smallbtn edit" data-act="edit" data-id="${t.id}">✏️ Edit</button>
+              <button class="smallbtn del" data-act="del" data-id="${t.id}">🧨 Delete</button>
+            </div>
+            <div class="tiny">Created: ${escapeHtml(new Date(t.createdAt).toLocaleString())}</div>
+          </div>
+        `;
+
+        listEl.appendChild(card);
+      }
+    }
+
+    // --- Form handlers
+    $("taskForm").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const data = new FormData(e.target);
+
+      const payload = {
+        title: data.get("title"),
+        subject: data.get("subject"),
+        platform: data.get("platform"),
+        dueDate: data.get("dueDate"),
+        dueTime: data.get("dueTime"),
+        priority: data.get("priority"),
+        remind: data.get("remind"),
+        notes: data.get("notes")
+      };
+
+      // Minimal validation beyond required
+      if (!payload.title || !payload.subject || !payload.platform || !payload.dueDate){
+        toast("Missing something. Title / subject / platform / due date are required.");
+        return;
+      }
+      addTask(payload);
+      e.target.reset();
+      // keep due date default to today after reset
+      seedDefaultDueDate();
+      $("title").focus();
+    });
+
+    $("btnClearForm").addEventListener("click", () => {
+      $("taskForm").reset();
+      seedDefaultDueDate();
+      $("title").focus();
+      toast("Form cleared.");
+    });
+
+    // --- List click actions (event delegation)
+    listEl.addEventListener("click", (e) => {
+      const btn = e.target.closest("button");
+      if (!btn) return;
+      const act = btn.getAttribute("data-act");
+      const id = btn.getAttribute("data-id");
+      if (!act || !id) return;
+
+      const t = state.tasks.find(x => x.id === id);
+      if (!t) return;
+
+      if (act === "toggle"){
+        updateTask(id, { done: !t.done });
+        toast(t.done ? "Marked as not done." : "Marked done. Nice.");
+      }
+      if (act === "del"){
+        if (confirm("Delete this assignment?")){
+          deleteTask(id);
+        }
+      }
+      if (act === "edit"){
+        openEdit(t);
+      }
+    });
+
+    // --- Search / sort / view
+    $("search").addEventListener("input", (e) => {
+      state.search = e.target.value || "";
+      render();
+    });
+
+    $("sort").addEventListener("change", (e) => {
+      state.sort = e.target.value;
+      render();
+    });
+
+    document.querySelectorAll(".seg button").forEach(b => {
+      b.addEventListener("click", () => {
+        document.querySelectorAll(".seg button").forEach(x => x.classList.remove("active"));
+        b.classList.add("active");
+        state.view = b.dataset.view;
+        render();
+      });
+    });
+
+    // --- Export / Import
+    $("btnExport").addEventListener("click", () => {
+      const blob = new Blob([JSON.stringify(state.tasks, null, 2)], { type:"application/json" });
+      const a = document.createElement("a");
+      const stamp = new Date().toISOString().slice(0,10);
+      a.download = `deadline-buddy-backup-${stamp}.json`;
+      a.href = URL.createObjectURL(blob);
+      a.click();
+      URL.revokeObjectURL(a.href);
+      toast("Exported JSON backup.");
+    });
+
+    const fileInput = $("fileInput");
+    $("btnImport").addEventListener("click", () => fileInput.click());
+
+    fileInput.addEventListener("change", async () => {
+      const file = fileInput.files && fileInput.files[0];
+      fileInput.value = "";
+      if (!file) return;
+
+      try{
+        const text = await file.text();
+        const incoming = JSON.parse(text);
+        if (!Array.isArray(incoming)) throw new Error("Not an array");
+
+        // Merge safely by id; if id collision, create new id.
+        const existingIds = new Set(state.tasks.map(t => t.id));
+        const cleaned = incoming
+          .filter(x => x && typeof x === "object")
+          .map(x => {
+            const safe = {
+              id: (typeof x.id === "string" && x.id) ? x.id : uid(),
+              title: String(x.title || "Untitled").slice(0,80),
+              subject: String(x.subject || "Other"),
+              platform: String(x.platform || "Other"),
+              dueDate: String(x.dueDate || new Date().toISOString().slice(0,10)),
+              dueTime: String(x.dueTime || ""),
+              priority: (x.priority === "High" || x.priority === "Low" || x.priority === "Normal") ? x.priority : "Normal",
+              remind: (typeof x.remind === "string") ? x.remind : "None",
+              notes: String(x.notes || "").slice(0,240),
+              done: !!x.done,
+              createdAt: (typeof x.createdAt === "string") ? x.createdAt : nowLocalISO(),
+              updatedAt: nowLocalISO()
+            };
+            const { iso } = parseDue(safe.dueDate, safe.dueTime);
+            safe.dueISO = iso;
+
+            if (existingIds.has(safe.id)){
+              safe.id = uid();
+            }
+            return safe;
+          });
+
+        state.tasks = state.tasks.concat(cleaned);
+        save();
+        render();
+        toast(`Imported ${cleaned.length} task(s).`);
+      }catch(err){
+        console.error(err);
+        toast("Import failed. Use a Deadline Buddy JSON backup.");
+      }
+    });
+
+    // --- Wipe
+    $("btnWipe").addEventListener("click", () => {
+      if (confirm("Wipe ALL tasks? This cannot be undone.")){
+        wipeAll();
+      }
+    });
+
+    // --- Demo
+    $("btnDemo").addEventListener("click", () => {
+      const today = new Date();
+      const pad = (n) => String(n).padStart(2,"0");
+      const ymd = (d) => `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
+
+      const d1 = new Date(today); d1.setDate(d1.getDate()+1);
+      const d2 = new Date(today); d2.setDate(d2.getDate()+3);
+      const d3 = new Date(today); d3.setDate(d3.getDate()-1);
+
+      state.tasks = [
+        {
+          id: uid(),
+          title: "AP World: DBQ thesis + context",
+          subject: "History",
+          platform: "Google Classroom",
+          dueDate: ymd(d1),
+          dueTime: "23:59",
+          dueISO: `${ymd(d1)}T23:59:00`,
+          priority: "High",
+          remind: "1 day before 6pm",
+          notes: "Focus on outside evidence + 3 documents. Keep it simple.",
+          done: false,
+          createdAt: nowLocalISO(),
+          updatedAt: nowLocalISO()
+        },
+        {
+          id: uid(),
+          title: "Pre-Calc: Unit review (graphs + trig)",
+          subject: "Math",
+          platform: "Teacher said it (in class)",
+          dueDate: ymd(d2),
+          dueTime: "18:00",
+          dueISO: `${ymd(d2)}T18:00:00`,
+          priority: "Normal",
+          remind: "2 days before 6pm",
+          notes: "Do 10 problems. Check amplitude/period/phase shift.",
+          done: false,
+          createdAt: nowLocalISO(),
+          updatedAt: nowLocalISO()
+        },
+        {
+          id: uid(),
+          title: "Chem: finish missing assignment (IMFs)",
+          subject: "Science",
+          platform: "Canvas",
+          dueDate:
+          createdAt: nowLocalISO(),
+          updatedAt: nowLocalISO()
+        },
+        {
+          id: uid(),
+          title: "Chem: finish missing assignment (IMFs)",
+          subject: "Science",
+          platform: "Canvas",
+          dueDate: ymd(d3),
+          dueTime: "16:30",
+          dueISO: `${ymd(d3)}T16:30:00`,
+          priority: "High",
+          remind: "Same day 6pm",
+          notes: "Remember: high pressure + low temp + polar/large molecules = more non-ideal 😭",
+          done: false,
+          createdAt: nowLocalISO(),
+          updatedAt: nowLocalISO()
+        },
+        {
+          id: uid(),
+          title: "AP CSA: FRQ practice (arrays)",
+          subject: "Computer Science",
+          platform: "Handout",
+          dueDate: ymd(d1),
+          dueTime: "20:00",
+          dueISO: `${ymd(d1)}T20:00:00`,
+          priority: "Normal",
+          remind: "Same day 6pm",
+          notes: "Do 1 FRQ fully. Then self-check edge cases.",
+          done: false,
+          createdAt: nowLocalISO(),
+          updatedAt: nowLocalISO()
+        }
+      ];
+
+      save();
+      // reset view to upcoming
+      state.view = "upcoming";
+      document.querySelectorAll(".seg button").forEach(x => x.classList.remove("active"));
+      document.querySelector('.seg button[data-view="upcoming"]').classList.add("active");
+      $("search").value = "";
+      state.search = "";
+      $("sort").value = "dueSoon";
+      state.sort = "dueSoon";
+      render();
+      toast("Demo loaded.");
+    });
+
+    // --- Help modal
+    const helpBackdrop = $("helpBackdrop");
+    $("btnHelp").addEventListener("click", () => {
+      helpBackdrop.style.display = "grid";
+    });
+    $("btnCloseHelp").addEventListener("click", () => {
+      helpBackdrop.style.display = "none";
+    });
+    helpBackdrop.addEventListener("click", (e) => {
+      if (e.target === helpBackdrop) helpBackdrop.style.display = "none";
+    });
+
+    // --- Edit modal
+    const editBackdrop = $("editBackdrop");
+
+    function openEdit(task){
+      $("editId").value = task.id;
+      $("editTitle").value = task.title;
+      $("editSubject").value = task.subject;
+      $("editPlatform").value = task.platform;
+      $("editDueDate").value = task.dueDate;
+      $("editDueTime").value = task.dueTime || "";
+      $("editPriority").value = task.priority;
+      $("editRemind").value = task.remind;
+      $("editNotes").value = task.notes || "";
+      editBackdrop.style.display = "grid";
+      $("editTitle").focus();
+    }
+
+    function closeEdit(){
+      editBackdrop.style.display = "none";
+    }
+
+    $("btnCloseEdit").addEventListener("click", closeEdit);
+    $("btnCancelEdit").addEventListener("click", closeEdit);
+    editBackdrop.addEventListener("click", (e) => {
+      if (e.target === editBackdrop) closeEdit();
+    });
+
+    $("editForm").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const id = $("editId").value;
+      const title = $("editTitle").value.trim();
+      const subject = $("editSubject").value;
+      const platform = $("editPlatform").value;
+      const dueDate = $("editDueDate").value;
+      const dueTime = $("editDueTime").value;
+      const priority = $("editPriority").value;
+      const remind = $("editRemind").value;
+      const notes = $("editNotes").value.trim();
+
+      if (!id || !title || !subject || !platform || !dueDate){
+        toast("Missing required fields.");
+        return;
+      }
+
+      const { iso } = parseDue(dueDate, dueTime);
+      updateTask(id, {
+        title,
+        subject,
+        platform,
+        dueDate,
+        dueTime,
+        dueISO: iso,
+        priority,
+        remind,
+        notes
+      });
+
+      closeEdit();
+      toast("Saved changes.");
+    });
+
+    // --- Clock + default due date
+    function tickClock(){
+      const d = new Date();
+      $("clock").textContent = d.toLocaleString(undefined, {
+        weekday:"short", year:"numeric", month:"short", day:"numeric",
+        hour:"2-digit", minute:"2-digit"
+      });
+      // re-render occasionally so countdown chips update
+      if (!tickClock._last || (Date.now() - tickClock._last) > 30000){
+        tickClock._last = Date.now();
+        render();
+      }
+    }
+
+    function seedDefaultDueDate(){
+      const d = new Date();
+      const pad = (n) => String(n).padStart(2,"0");
+      const ymd = `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
+      $("dueDate").value = ymd;
+    }
+
+    // --- Keyboard shortcuts
+    document.addEventListener("keydown", (e) => {
+      // ESC closes modals
+      if (e.key === "Escape"){
+        helpBackdrop.style.display = "none";
+        closeEdit();
+      }
+
+      // "/" focuses search (unless typing in an input/textarea)
+      if (e.key === "/" && !isTypingTarget(e.target)){
+        e.preventDefault();
+        $("search").focus();
+      }
+
+      // "N" focuses new assignment title (unless typing)
+      if ((e.key === "n" || e.key === "N") && !isTypingTarget(e.target)){
+        e.preventDefault();
+        $("title").focus();
+      }
+    });
+
+    function isTypingTarget(el){
+      if (!el) return false;
+      const tag = (el.tagName || "").toLowerCase();
+      return tag === "input" || tag === "textarea" || tag === "select" || el.isContentEditable;
+    }
+
+    // --- Init
+    (function init(){
+      seedDefaultDueDate();
+      load();
+      render();
+      tickClock();
+      setInterval(tickClock, 1000);
+
+      // keep help accessible on first run if totally empty
+      if (state.tasks.length === 0){
+        // subtle: don't auto-open; just keep it easy.
+      }
+    })();
+  </script>
+</body>
+</html>
